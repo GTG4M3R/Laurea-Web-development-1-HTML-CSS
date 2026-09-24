@@ -1,0 +1,22 @@
+.highlight {
+  background-color: yellow;
+  font-weight: bold;
+}
+
+.animal-heading {
+  color: #2c3e50;
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+#animalContent img {
+  width: 200px;
+  height: auto;
+  max-width: 100%;
+}
+
+.image-highlight {
+  border: 3px solid #3498db;
+  transform: scale(1.05);
+  transition: all 0.3s ease;
+}
