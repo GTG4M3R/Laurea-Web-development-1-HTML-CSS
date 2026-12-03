@@ -1,6 +1,4 @@
-// WS05 student starter / opiskelijan aloituspohja
-// Complete the TODOs. This file is intentionally unfinished.
-// Täydennä TODO-kohdat. Tämä tiedosto on tarkoituksella keskeneräinen.
+// Workshop 05: Eläinlomakkeet ja localStorage
 
 const animalForm = document.getElementById("animalForm");
 const animalName = document.getElementById("animalName");
@@ -11,15 +9,71 @@ const speciesError = document.getElementById("speciesError");
 const noteError = document.getElementById("noteError");
 const formResult = document.getElementById("formResult");
 
-// Exercises 1 and 3 / Harjoitukset 1 ja 3
+// Harjoitukset 1 ja 3
 animalForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    // TODO: Clear previous errors / Tyhjennä edelliset virheet.
-    // TODO: Read and trim values / Lue ja trimmaa kenttien arvot.
-    // TODO: Validate and show errors / Validoi ja näytä virheet.
-    // TODO: If valid, show the result / Näytä hyväksytty tulos.
-    // TODO: Create { name, species, note } and save it as JSON.
-    // TODO: Luo { name, species, note } ja tallenna se JSON-tekstinä.
+
+    // Virheviestien ja luokkien nollaus
+    nameError.textContent = "";
+    speciesError.textContent = "";
+    noteError.textContent = "";
+    formResult.textContent = "";
+    animalName.classList.remove("invalid");
+    animalSpecies.classList.remove("invalid");
+    careNote.classList.remove("invalid");
+
+    // Lomakkeen kenttien arvot ja arvojen trimmaus
+    const name = animalName.value.trim();
+    const species = animalSpecies.value.trim();
+    const note = careNote.value.trim();
+
+    // Kenttien validointi, ei tyhjää ja max 150 merkkiä
+    let isValid = true;
+
+    if (name === "") {
+        nameError.textContent = "Eläimen nimi ei voi olla tyhjä.";
+        animalName.classList.add("invalid");
+        isValid = false;
+    }
+
+    if (species === "") {
+        speciesError.textContent = "Laji ei voi olla tyhjä.";
+        animalSpecies.classList.add("invalid");
+        isValid = false;
+    }
+
+    if (note === "") {
+        noteError.textContent = "Hoitomuistio ei voi olla tyhjä.";
+        careNote.classList.add("invalid");
+        isValid = false;
+    } else if (note.length > 150) {
+        noteError.textContent = "Hoitomuistion pituus saa olla enintään 150 merkkiä.";
+        careNote.classList.add("invalid");
+        isValid = false;
+    }
+
+    // Kaikki ok >>> näytä ja tallenna tiedot
+    if (isValid) {
+        formResult.textContent = "Lisätty: " + name + " (" + species + ") - " + note;
+        console.log(name, species, note);
+
+        const animal = {
+            name: name,
+            species: species,
+            note: note
+        };
+
+        // Yksittäisen eläimen tallenus käyttäen Localstoragea ja Sessionstoragea
+        localStorage.setItem("ws05Animal", JSON.stringify(animal));
+        sessionStorage.setItem("ws05SessionAnimal", JSON.stringify(animal));
+
+        // Bonus: Tallenus listaan, jos useampi eläin
+        saveAnimalToList(animal);
+
+        // Näkymän päivitys ja lomakkeen tyhjennys
+        loadAnimal();
+        animalForm.reset();
+    }
 });
 
 // Exercise 2 / Harjoitus 2
