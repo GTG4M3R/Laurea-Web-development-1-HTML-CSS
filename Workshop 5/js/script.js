@@ -31,23 +31,23 @@ animalForm.addEventListener("submit", function (event) {
     let isValid = true;
 
     if (name === "") {
-        nameError.textContent = "Eläimen nimi ei voi olla tyhjä.";
+        nameError.textContent = "Eläimen nimi ei saa olla tyhjä.";
         animalName.classList.add("invalid");
         isValid = false;
     }
 
     if (species === "") {
-        speciesError.textContent = "Laji ei voi olla tyhjä.";
+        speciesError.textContent = "Laji ei saa olla tyhjä.";
         animalSpecies.classList.add("invalid");
         isValid = false;
     }
 
     if (note === "") {
-        noteError.textContent = "Hoitomuistio ei voi olla tyhjä.";
+        noteError.textContent = "Muistio ei saa olla tyhjä.";
         careNote.classList.add("invalid");
         isValid = false;
     } else if (note.length > 150) {
-        noteError.textContent = "Hoitomuistion pituus saa olla enintään 150 merkkiä.";
+        noteError.textContent = "Muistion pituus saa olla maksimissaan 150 merkkiä.";
         careNote.classList.add("invalid");
         isValid = false;
     }
@@ -110,23 +110,97 @@ sponsorForm.addEventListener("submit", function (event) {
     discountMessage.textContent = message;
 });
 
-// Exercise 4 / Harjoitus 4
+// Harjoitus 4 Eläimen lataaminen ja poistaminen
 const loadButton = document.getElementById("loadAnimal");
 const clearButton = document.getElementById("clearAnimal");
 const savedAnimal = document.getElementById("savedAnimal");
 
 function loadAnimal() {
-    // TODO: Read ws05Animal. Handle null before using JSON.parse().
-    // TODO: Lue ws05Animal. Tarkista null ennen JSON.parse()-muunnosta.
-    // TODO: Display name, species and note with textContent.
-    // TODO: Näytä nimi, laji ja muistio textContent-ominaisuudella.
+    const saved = localStorage.getItem("ws05Animal");
+
+    if (saved === null) {
+        savedAnimal.textContent = "Ei tallennettua eläintä.";
+    } else {
+        const animal = JSON.parse(saved);
+        savedAnimal.textContent = "Nimi: " + animal.name + ", Laji: " + animal.species + ", Hoitomuistio: " + animal.note;
+    }
+
+    renderAnimalList();
 }
 
 loadButton.addEventListener("click", loadAnimal);
+
 clearButton.addEventListener("click", function () {
-    // TODO: Remove ws05Animal and update the displayed result.
-    // TODO: Poista ws05Animal ja päivitä sivulla näkyvä tulos.
+    localStorage.removeItem("ws05Animal");
+    savedAnimal.textContent = "Tallennettu eläin poistettu.";
 });
 
-// TODO: Call loadAnimal() here to restore data when the page opens.
-// TODO: Kutsu loadAnimal() tässä, jotta tiedot palautuvat sivun avautuessa.
+// Bonus: Usean eläimen tallentaminen ja listaaminen
+function saveAnimalToList(newAnimal) {
+    const savedList = localStorage.getItem("ws05AnimalList");
+    let animals = [];
+
+    if (savedList !== null) {
+        animals = JSON.parse(savedList);
+    }
+
+    animals.push(newAnimal);
+    localStorage.setItem("ws05AnimalList", JSON.stringify(animals));
+}
+
+function renderAnimalList() {
+    const savedList = localStorage.getItem("ws05AnimalList");
+    let animals = [];
+
+    if (savedList !== null) {
+        animals = JSON.parse(savedList);
+    }
+
+    // BONUSLISTA Harjoitus 4 loppuun
+    let listContainer = document.getElementById("bonusAnimalList");
+    if (listContainer === null) {
+        listContainer = document.createElement("div");
+        listContainer.id = "bonusAnimalList";
+        savedAnimal.parentElement.appendChild(listContainer);
+    }
+
+    listContainer.innerHTML = "";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Tallennetut eläimet (Bonus)";
+    listContainer.appendChild(heading);
+
+    if (animals.length === 0) {
+        const emptyText = document.createElement("p");
+        emptyText.textContent = "Listalla ei ole vielä eläimiä.";
+        listContainer.appendChild(emptyText);
+        return;
+    }
+
+    const ul = document.createElement("ul");
+
+    for (let i = 0; i < animals.length; i++) {
+        const animal = animals[i];
+        const li = document.createElement("li");
+        li.textContent = animal.name + " (" + animal.species + ") - " + animal.note + " ";
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.textContent = "Poista";
+        deleteButton.classList.add("secondary");
+
+        deleteButton.addEventListener("click", function () {
+            animals.splice(i, 1);
+            localStorage.setItem("ws05AnimalList", JSON.stringify(animals));
+            renderAnimalList();
+        });
+
+        li.appendChild(deleteButton);
+        ul.appendChild(li);
+    }
+
+    listContainer.appendChild(ul);
+}
+
+// Ladataan tallennetut eläimet sivun latautuessa
+loadAnimal();
