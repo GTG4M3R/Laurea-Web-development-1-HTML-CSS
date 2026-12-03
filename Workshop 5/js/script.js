@@ -76,7 +76,7 @@ animalForm.addEventListener("submit", function (event) {
     }
 });
 
-// Exercise 2 / Harjoitus 2
+// Harjoitus 2 Eläinkummimaksun laskuri
 const sponsorForm = document.getElementById("sponsorForm");
 const animalType = document.getElementById("animalType");
 const yearsInput = document.getElementById("years");
@@ -85,11 +85,29 @@ const discountMessage = document.getElementById("discountMessage");
 
 sponsorForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    // TODO: Convert input values with Number().
-    // TODO: Muunna syötteet numeroiksi Number()-funktiolla.
-    // TODO: Calculate the price and apply discounts.
-    // TODO: Laske hinta ja alennukset.
-    // TODO: Show the result / Näytä tulos.
+
+    const price = Number(animalType.value);
+    const years = Number(yearsInput.value);
+
+    if (years < 1 || !Number.isInteger(years)) {
+        cost.textContent = "Anna positiivinen kokonainen vuosiluku.";
+        discountMessage.textContent = "";
+        return;
+    }
+
+    let total = price * years;
+    let message = "Ei alennusta.";
+
+    if (years >= 5) {
+        total = (total * 0.8) - 5;
+        message = "Alennus: 20 % ja lisäksi 5 € (vähintään 5 vuotta).";
+    } else if (years > 2) {
+        total = total * 0.8;
+        message = "Alennus: 20 % (yli 2 vuotta).";
+    }
+
+    cost.textContent = "Yhteensä: " + total.toFixed(2) + " €";
+    discountMessage.textContent = message;
 });
 
 // Exercise 4 / Harjoitus 4
